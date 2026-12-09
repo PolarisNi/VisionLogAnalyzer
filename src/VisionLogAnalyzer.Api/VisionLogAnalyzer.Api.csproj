@@ -17,4 +17,11 @@
     <ProjectReference Include="..\VisionLogAnalyzer.Core\VisionLogAnalyzer.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Ship the smoke model next to the binary so /api/predict works on a fresh clone without MODEL_PATH. -->
+    <Content Include="..\..\models\defect-cnn.onnx" Link="models\defect-cnn.onnx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
