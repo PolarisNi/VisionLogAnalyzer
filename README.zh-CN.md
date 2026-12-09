@@ -1,0 +1,90 @@
+# VisionLogAnalyzer
+
+[![.NET](https://github.com/PolarisNi/VisionLogAnalyzer/actions/workflows/dotnet.yml/badge.svg)](https://github.com/PolarisNi/VisionLogAnalyzer/actions/workflows/dotnet.yml)
+
+[English](README.md) | **简体中文**
+
+**工业机器视觉检测日志分析工具（C# / .NET 10）**——控制台程序、HTTP 接口、ONNX 推理端点共用同一套有测试覆盖的 Core 库。读取检测日志 CSV，统计总量、NG（缺陷）率、机台 NG 率与 Top 缺陷原因，支持按时间范围查 NG Top-N。
+
+我是一名机器视觉软件工程师，有 5 年新能源电池制造自动化领域的 C#/.NET 经验（50+ 条产线落地）。这是我从 0 到 1 练工程化的项目：分层架构（Core / App / Api / Tests）、依赖注入、强类型 Options 绑定、14 个 xUnit 测试——把团队框架里别人搭好的部分自己搭一遍。
+
+## 快速开始
+
+控制台（M1）：
+
+```bash
+dotnet run --project src/VisionLogAnalyzer.App
+dotnet test
+```
+
+接口（M2）：
+
+```bash
+MODEL_PATH=$PWD/models/defect-cnn.onnx dotnet run --project src/VisionLogAnalyzer.Api
+curl "http://localhost:8080/api/analyze/sample?top=10"
+curl "http://localhost:8080/api/analyze/sample?from=2026-10-30%2008:00:03&to=2026-10-30%2008:00:07&top=10"
+```
+
+（`MODEL_PATH` 让 `/api/predict` 指向冒烟模型；不设时分析接口照常工作，`/health` 会报告模型未加载。）
+
+样例输出（10 条）：总量 10、NG 5、NG 率 50.0%；机台 NG 率 60.0% / 50.0% / 33.3%；Top 原因划伤 2 次。
+
+读自己的日志：改 `src/VisionLogAnalyzer.App/appsettings.json` 的 `VisionLog:InputPath`，或传参：
+
+```bash
+dotnet run --project src/VisionLogAnalyzer.App -- D:\logs\real.csv
+```
+
+CSV 列名：`timestamp,station,result,defect`。解析支持双引号包裹字段（含逗号不误拆），坏行跳过不拖垮整份报表。
+
+## 接口一览
+
+| 接口 | 说明 |
+|---|---|
+| `GET /health` | 服务与 ONNX 模型状态 |
+| `GET /api/analyze/sample` | 分析内置 10 条样例（冒烟测试） |
+| `POST /api/analyze` | 请求体传 CSV 文本 → JSON 分析结果 |
+| `POST /api/analyze/file` | multipart 上传 CSV 文件 → JSON 分析结果 |
+| `POST /api/predict` | 784 个灰度像素（28×28）→ ONNX OK/NG 概率 |
+
+所有分析接口都支持 `?from=2026-10-30 08:00:00&to=2026-10-30 09:00:00&top=10` 按时间范围查 NG Top-N。指定范围时，时间戳解析失败的记录会被排除。
+
+Docker：
+
+```bash
+docker build -f src/VisionLogAnalyzer.Api/Dockerfile -t visionlog-api:latest .
+docker run -p 8080:8080 visionlog-api:latest
+```
+
+## AI 管线（训练 → 导出 → 推理）
+
+`training/train_export_onnx.py` 用 PyTorch 在合成的 28×28 缺陷图上训练一个小型 CNN，导出 ONNX（IR 压到 8 保证运行时兼容），并用 ONNX Runtime 验证。同一个模型文件由 C# 的 `/api/predict` 接口通过 ONNX Runtime 加载——训练留在 Python，部署不需要 Python。`models/defect-cnn.onnx` 是冒烟模型，保证接口开箱可用；换成真实标注数据训练的导出即可。
+
+**下一步：** 在分析接口之上接大模型，生成日志摘要与缺陷报告。
+
+## 结构
+
+| 项目 | 职责 |
+|---|---|
+| `VisionLogAnalyzer.Core` | 纯逻辑：CSV 解析、NG 分析（含时间范围过滤）、报表格式化。不读文件、不写控制台，可被单元测试直接覆盖 |
+| `VisionLogAnalyzer.App` | 控制台入口，只做组装：读配置、注册 DI、跑报表 |
+| `VisionLogAnalyzer.Api` | Minimal API：分析接口（样例/文本/文件上传、时间范围 Top-N）+ ONNX 推理接口，含演示首页与 Dockerfile |
+| `VisionLogAnalyzer.Tests` | xUnit 测试，14 个用例锁住分析逻辑（含时间范围过滤） |
+| `training/` | PyTorch 训练 → ONNX 导出脚本（合成数据，换真实标注图即可） |
+| `models/` | ONNX 冒烟模型（合成数据训练，仅跑通全流程） |
+
+## 练到的工程概念
+
+1. **组合根（Composition Root）**：`Program.cs` 只注册服务，依赖全部从构造函数进来——依赖可替换、逻辑可测试。
+2. **Options 模式**：`appsettings.json` 的 `VisionLog` 节绑定到强类型 `VisionLogOptions`，用 `IOptions<T>` 读取。
+3. **可测试的纯逻辑**：`LogAnalyzer.Analyze` 输入记录列表、输出统计结果，无副作用；排序加次级键保证输出稳定、断言不 flaky。
+4. **分层的收益**：M2 接口化时 Core 只加了一个时间范围重载，控制台与 API 共用同一套分析逻辑，测试一次锁住两边。
+5. **训练与部署解耦**：PyTorch 训练、ONNX 导出、C# 推理，部署侧不依赖 Python；模型加载失败时降级为 503 而不拖垮分析接口。
+
+## 说明
+
+学习练手项目，样例数据与冒烟模型均为构造/合成数据。仓库推送后 GitHub Actions 会自动构建并跑 `dotnet test`。
+
+## 许可证
+
+[MIT](LICENSE)
