@@ -20,12 +20,12 @@ dotnet test
 API (M2):
 
 ```bash
-MODEL_PATH=$PWD/models/defect-cnn.onnx dotnet run --project src/VisionLogAnalyzer.Api
+dotnet run --project src/VisionLogAnalyzer.Api
 curl "http://localhost:8080/api/analyze/sample?top=10"
 curl "http://localhost:8080/api/analyze/sample?from=2026-10-30%2008:00:03&to=2026-10-30%2008:00:07&top=10"
 ```
 
-(`MODEL_PATH` points `/api/predict` at the smoke model; without it the analyze endpoints still work and `/health` reports the model as not loaded.)
+(The smoke model in `models/` is copied next to the binary at build time, so `/api/predict` works on a fresh clone with no setup. Set `MODEL_PATH` only to point at a different model file.)
 
 Sample output (10 records): total 10, NG 5, NG rate 50.0%; per-station 60.0% / 50.0% / 33.3%; top defect: scratches (2).
 

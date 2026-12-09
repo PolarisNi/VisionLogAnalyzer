@@ -20,12 +20,12 @@ dotnet test
 接口（M2）：
 
 ```bash
-MODEL_PATH=$PWD/models/defect-cnn.onnx dotnet run --project src/VisionLogAnalyzer.Api
+dotnet run --project src/VisionLogAnalyzer.Api
 curl "http://localhost:8080/api/analyze/sample?top=10"
 curl "http://localhost:8080/api/analyze/sample?from=2026-10-30%2008:00:03&to=2026-10-30%2008:00:07&top=10"
 ```
 
-（`MODEL_PATH` 让 `/api/predict` 指向冒烟模型；不设时分析接口照常工作，`/health` 会报告模型未加载。）
+（`models/` 里的冒烟模型会在构建时自动拷到运行目录，clone 下来直接跑就能用 `/api/predict`；只有换模型文件时才需要设 `MODEL_PATH`。）
 
 样例输出（10 条）：总量 10、NG 5、NG 率 50.0%；机台 NG 率 60.0% / 50.0% / 33.3%；Top 原因划伤 2 次。
 
