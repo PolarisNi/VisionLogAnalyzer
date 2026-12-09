@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/VisionLogAnalyzer.Api/VisionLogAnalyzer.Api.csproj" />
     <Project Path="src/VisionLogAnalyzer.App/VisionLogAnalyzer.App.csproj" />
     <Project Path="src/VisionLogAnalyzer.Core/VisionLogAnalyzer.Core.csproj" />
   </Folder>
