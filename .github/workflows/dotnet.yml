@@ -14,5 +14,7 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Restore
         run: dotnet restore
+      - name: Build
+        run: dotnet build --nologo --no-restore
       - name: Test
-        run: dotnet test --nologo
+        run: dotnet test --nologo --no-build
