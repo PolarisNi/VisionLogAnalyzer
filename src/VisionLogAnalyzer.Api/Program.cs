@@ -431,7 +431,7 @@ static object EvaluateSamples(IReadOnlyList<EvaluateSample> samples, DefectModel
     {
         result = r,
         errors,
-        note = "样本为合成数据（亮斑=OK，亮斑+划痕/暗点=NG），与冒烟模型训练分布一致；真实验证请用产线标注图走 POST /api/evaluate。",
+        note = "样本为合成数据（亮斑=OK，亮斑+划痕/暗点=NG），与当前训练模型的数据分布一致；真实验证请用产线标注图走 POST /api/evaluate。",
     };
 }
 
