@@ -8,6 +8,8 @@ WORKDIR /src
 
 COPY src/VisionLogAnalyzer.Core/ src/VisionLogAnalyzer.Core/
 COPY src/VisionLogAnalyzer.Api/ src/VisionLogAnalyzer.Api/
+# Api.csproj copies ../../models/defect-cnn.onnx to output at build time.
+COPY models/ models/
 
 RUN dotnet publish src/VisionLogAnalyzer.Api/VisionLogAnalyzer.Api.csproj -c Release -o /app/publish
 
