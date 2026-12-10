@@ -2,6 +2,8 @@
 
 [![.NET](https://github.com/PolarisNi/VisionLogAnalyzer/actions/workflows/dotnet.yml/badge.svg)](https://github.com/PolarisNi/VisionLogAnalyzer/actions/workflows/dotnet.yml)
 
+**English** | [简体中文](README.zh-CN.md)
+
 **Industrial machine-vision inspection log analyzer (C# / .NET 10)** — console app, HTTP API, and an ONNX inference endpoint, all sharing one tested Core library. Reads inspection-log CSV files and reports total count, NG (defect) rate, per-station NG rates, and top defect reasons, with NG Top-N queries by time range.
 
 I'm a machine-vision software engineer with 5 years of C#/.NET experience in new-energy battery manufacturing automation (50+ production lines shipped). This is my 0-to-1 engineering practice project: layered architecture (Core / App / Api / Tests), dependency injection, strongly-typed Options binding, and 18 xUnit tests — the parts a team framework usually provides, rebuilt by hand.
