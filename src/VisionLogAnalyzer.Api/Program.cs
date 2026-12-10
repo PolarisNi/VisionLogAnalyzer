@@ -37,373 +37,237 @@ var app = builder.Build();
 
 // Demo home page: open the root URL after deploying, no need to memorize paths.
 app.MapGet("/", () => Results.Content("""
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VisionLogAnalyzer</title>
-<style>
-.vla{--bg:#F4F6F9;--card:#FFFFFF;--border:#D9E0E8;--fg:#16202E;--muted:#5C6B7D;--accent:#2563EB;--accent-bg:#EFF4FE;--ok:#15803D;--ok-bg:#EDF7F0;--ng:#DC2626;--ng-bg:#FDECEC;--amber:#B45309;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;margin:0;padding:0 0 48px;min-height:100vh}
-.vla *{box-sizing:border-box}
-.vla a{color:var(--accent);text-decoration:none}
-.vla a:hover{text-decoration:underline}
-.vla .wrap{max-width:1024px;margin:0 auto;padding:0 20px}
-.vla header{background:#16202E;color:#F1F5F9;padding:18px 0;margin-bottom:22px}
-.vla header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.vla h1{font-size:19px;margin:0;font-weight:650;color:#F1F5F9}
-.vla .sub{font-size:12.5px;color:#9FB0C3;margin-top:1px}
-.vla .spacer{flex:1}
-.vla .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid #33475F;border-radius:999px;font-size:12.5px;color:#C7D3E2;background:#1D2B3D}
-.vla .dot{width:8px;height:8px;border-radius:50%;background:#F59E0B;flex:none}
-.vla .dot.ok{background:#22C55E}.vla .dot.bad{background:#EF4444}
-.vla .langbtn{cursor:pointer;background:#1D2B3D;color:#C7D3E2;border:1px solid #33475F;border-radius:999px;padding:5px 11px;font-size:12.5px}
-.vla .langbtn:hover{color:#fff}
-.vla h2{font-size:15px;margin:0 0 12px;font-weight:650;color:var(--fg)}
-.vla .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
-.vla .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
-.vla .kpi .label{font-size:12px;color:var(--muted)}
-.vla .kpi .value{font-size:28px;font-weight:700;font-family:var(--mono);margin-top:2px;color:var(--fg)}
-.vla .kpi .value.ng{color:var(--ng)}.vla .kpi .value.rate{color:var(--amber)}
-.vla .kpi .sub2{font-size:12px;color:var(--muted)}
-.vla .meter{height:5px;border-radius:3px;background:#E8EDF3;margin-top:9px;overflow:hidden}
-.vla .meter i{display:block;height:100%;background:var(--ng);transition:width .4s ease}
-.vla .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.vla .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
-.vla .bar-row{display:grid;grid-template-columns:110px 1fr 82px;gap:10px;align-items:center;padding:6px 0;font-size:13px;color:var(--fg)}
-.vla .bar-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vla .bar-track{height:9px;background:#E8EDF3;border-radius:5px;overflow:hidden}
-.vla .bar-fill{height:100%;border-radius:5px;transition:width .4s ease}
-.vla .bar-fill.station{background:var(--accent)}
-.vla .bar-fill.defect{background:var(--ng)}
-.vla .bar-num{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
-.vla .bar-num b{color:var(--fg)}
-.vla .empty{color:var(--muted);font-size:13px;padding:10px 0}
-.vla .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
-.vla .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-.vla .field input{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;color:var(--fg);padding:8px 9px;font-size:13px;font-family:var(--mono)}
-.vla .field input:focus,.vla textarea:focus{outline:2px solid rgba(37,99,235,.4);outline-offset:1px}
-.vla button{cursor:pointer;border-radius:8px;border:1px solid transparent;padding:9px 16px;font-size:13.5px;font-family:var(--sans);font-weight:600}
-.vla button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.vla button:disabled{opacity:.55;cursor:wait}
-.vla .btn-primary{background:var(--accent);color:#fff}
-.vla .btn-primary:hover{background:#1D4FD1}
-.vla .btn-ghost{background:#fff;border-color:var(--border);color:var(--fg)}
-.vla .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.vla .btnrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.vla textarea{width:100%;min-height:92px;background:#fff;border:1px solid var(--border);border-radius:8px;color:var(--fg);padding:9px;font-family:var(--mono);font-size:12.5px;resize:vertical}
-.vla .drop{border:1.5px dashed #B9C6D6;border-radius:9px;padding:15px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;background:#FBFCFE}
-.vla .drop:hover,.vla .drop.over{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
-.vla .drop small{font-family:var(--mono);font-size:11.5px}
-.vla .predict-wrap{display:flex;gap:16px;flex-wrap:wrap}
-.vla canvas#pad{width:224px;height:224px;background:#000;border:1px solid var(--border);border-radius:9px;touch-action:none;cursor:crosshair;flex:none}
-.vla .predict-side{flex:1;min-width:220px}
-.vla .verdict{font-family:var(--mono);font-size:14px;padding:11px 13px;border-radius:8px;background:#F7F9FC;border:1px solid var(--border);color:var(--fg);margin-bottom:11px;min-height:46px}
-.vla .verdict .ok{color:var(--ok);font-weight:700}
-.vla .verdict .ng{color:var(--ng);font-weight:700}
-.vla .prob{display:grid;grid-template-columns:32px 1fr 56px;gap:9px;align-items:center;font-size:12.5px;font-family:var(--mono);margin:6px 0;color:var(--muted)}
-.vla pre{background:#0F172A;border-radius:9px;padding:13px;overflow:auto;font-size:12.5px;font-family:var(--mono);color:#A7F3C9;max-height:290px;white-space:pre-wrap;word-break:break-word;margin:0}
-.vla table{width:100%;border-collapse:collapse;font-size:13px;color:var(--fg)}
-.vla th,.vla td{text-align:left;padding:8px 9px;border-bottom:1px solid #E8EDF3;vertical-align:top}
-.vla th{color:var(--muted);font-weight:600;font-size:12px}
-.vla .method{font-family:var(--mono);font-weight:700;font-size:11.5px;padding:2px 7px;border-radius:5px}
-.vla .method.get{background:var(--accent-bg);color:var(--accent)}
-.vla .method.post{background:var(--ok-bg);color:var(--ok)}
-.vla code{font-family:var(--mono);font-size:12.5px;color:var(--fg)}
-.vla .status{font-size:12.5px;color:var(--muted)}
-.vla .status.err{color:var(--ng)}
-.vla .eval-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
-.vla .matrix{border-collapse:collapse;font-size:13px}
-.vla .matrix th,.vla .matrix td{border:1px solid var(--border);padding:9px 12px;text-align:center}
-.vla .matrix th{background:#F7F9FC;color:var(--muted);font-weight:600}
-.vla .matrix td{font-family:var(--mono);font-size:16px;color:var(--fg)}
-.vla .matrix td.good{background:var(--ok-bg)}
-.vla .matrix td.bad{background:var(--ng-bg)}
-.vla .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.vla .thumb{text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono)}
-.vla .thumb canvas{width:56px;height:56px;border:1px solid var(--border);border-radius:6px;image-rendering:pixelated;background:#000}
-.vla footer{color:var(--muted);font-size:12.5px;margin-top:20px;display:flex;gap:14px;flex-wrap:wrap}
-@media (max-width:820px){.vla .kpis,.vla .eval-kpis{grid-template-columns:repeat(2,1fr)}.vla .grid{grid-template-columns:1fr}.vla .controls{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:480px){.vla .controls{grid-template-columns:1fr}.vla .bar-row{grid-template-columns:88px 1fr 72px}}
-@media (prefers-reduced-motion:reduce){.vla *{transition:none!important}}
-</style>
-</head>
-<body>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VisionLogAnalyzer</title></head><body style="margin:0;background:#F4F6F9">
 <div class="vla">
+<style>
+.vla{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#16202E;background:#F4F6F9;padding:0 0 28px;border-radius:10px;overflow:hidden}
+.vla *{box-sizing:border-box}
+.vla header{background:#16202E;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vla header h1{font-size:19px;margin:0;font-weight:650}
+.vla .lang button{background:transparent;border:1px solid #4A5A6E;color:#C9D4E2;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.vla .lang button.on{background:#2563EB;border-color:#2563EB;color:#fff}
+.vla section{background:#fff;border:1px solid #DFE5EC;border-radius:10px;margin:14px 14px 0;padding:16px 18px}
+.vla h2{font-size:14px;margin:0 0 12px;font-weight:650}
+.vla .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.vla .kpi{background:#F8FAFC;border:1px solid #E4EAF1;border-radius:8px;padding:10px 12px}
+.vla .kpi b{font-size:24px;display:block;line-height:1.15}
+.vla .kpi span{font-size:12px;color:#5B6B7D}
+.vla .kpi .sub{font-size:11px;color:#8A99AB}
+.vla .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+@media(max-width:640px){.vla .cols{grid-template-columns:1fr}}
+.vla table.mx{border-collapse:collapse;width:100%;font-size:13px}
+.vla table.mx th,.vla table.mx td{border:1px solid #E4EAF1;padding:7px 9px;text-align:center}
+.vla table.mx th{background:#F8FAFC;color:#42536A;font-weight:600}
+.vla td.hit{background:#E8F7EE;font-weight:650}
+.vla td.miss{background:#FDECEC;font-weight:650}
+.vla .errs{display:flex;flex-wrap:wrap;gap:10px}
+.vla .err{text-align:center}
+.vla .err canvas{width:72px;height:72px;image-rendering:pixelated;border:1px solid #E4EAF1;border-radius:6px;background:#000}
+.vla .err div{font-size:11px;color:#5B6B7D;margin-top:3px}
+.vla .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vla button.act{background:#2563EB;color:#fff;border:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-size:13px}
+.vla button.act:disabled{background:#9DB8E8}
+.vla input[type=number],.vla input[type=text]{padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;color:#16202E;background:#fff}
+.vla label{font-size:12px;color:#42536A}
+.vla .samples{display:flex;flex-wrap:wrap;gap:10px}
+.vla .samp{cursor:pointer;text-align:center;padding:6px;border:2px solid #E4EAF1;border-radius:8px;background:#fff}
+.vla .samp:hover{border-color:#2563EB}
+.vla .samp.sel{border-color:#2563EB;background:#EFF4FE}
+.vla .samp canvas{width:56px;height:56px;image-rendering:pixelated;border-radius:4px;background:#000;display:block}
+.vla .samp div{font-size:11px;margin-top:4px;color:#42536A}
+.vla .verdict{margin-top:12px;font-size:14px}
+.vla .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650}
+.vla .b-ok{background:#E8F7EE;color:#157347}
+.vla .b-ng{background:#FDECEC;color:#B42318}
+.vla .b-miss{background:#FFF4E0;color:#9A6700}
+.vla .bars{margin-top:14px;display:grid;gap:6px}
+.vla .bar{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;font-size:12px}
+.vla .track{background:#EEF2F7;border-radius:5px;height:14px;overflow:hidden}
+.vla .fill{height:100%;background:#2563EB}
+.vla .fill.ng{background:#D92D20}
+.vla table.api{border-collapse:collapse;width:100%;font-size:12px}
+.vla table.api td{border-top:1px solid #E4EAF1;padding:6px 8px;vertical-align:top}
+.vla code{font-family:Consolas,monospace;font-size:12px}
+.vla .muted{color:#5B6B7D;font-size:12px}
+.vla .err-text{color:#B42318;font-size:13px}
+</style>
 <header>
-  <div class="wrap">
-    <div>
-      <h1>VisionLogAnalyzer</h1>
-      <div class="sub">C# / .NET Minimal API · ONNX Runtime</div>
-    </div>
-    <div class="spacer"></div>
-    <span class="pill"><span class="dot" id="healthDot"></span><span id="healthText">…</span></span>
-    <button class="langbtn" id="langBtn" type="button">EN</button>
-    <a class="pill" href="https://github.com/PolarisNi/VisionLogAnalyzer" target="_blank" rel="noopener">GitHub ↗</a>
-  </div>
+  <h1>VisionLogAnalyzer</h1>
+  <div class="lang"><button id="zhBtn" class="on">中文</button> <button id="enBtn">EN</button></div>
 </header>
 
-<div class="wrap">
-<section class="kpis">
-  <div class="kpi"><div class="label" data-i18n="kTotal">检测总量</div><div class="value" id="kTotal">–</div><div class="sub2" id="kTotalSub">—</div></div>
-  <div class="kpi"><div class="label" data-i18n="kNg">NG 数量</div><div class="value ng" id="kNg">–</div><div class="sub2" id="kNgSub">—</div></div>
-  <div class="kpi"><div class="label" data-i18n="kRate">NG 率</div><div class="value rate" id="kRate">–</div><div class="meter"><i id="kRateMeter" style="width:0%"></i></div></div>
-  <div class="kpi"><div class="label" data-i18n="kTop">缺陷第一位</div><div class="value" id="kTop" style="font-size:21px;padding-top:5px">–</div><div class="sub2" id="kTopSub">—</div></div>
-</section>
-
-<div class="grid">
-  <section class="card">
-    <h2 data-i18n="stationTitle">各机台 NG 率</h2>
-    <div id="stations"><div class="empty">—</div></div>
-  </section>
-  <section class="card">
-    <h2 data-i18n="defectTitle">缺陷排行</h2>
-    <div id="defects"><div class="empty">—</div></div>
-  </section>
-</div>
-
-<section class="card" style="margin-bottom:12px">
-  <h2 data-i18n="runTitle">分析</h2>
-  <div class="controls">
-    <div class="field"><label for="from">from</label><input id="from" type="datetime-local" step="1"></div>
-    <div class="field"><label for="to">to</label><input id="to" type="datetime-local" step="1"></div>
-    <div class="field"><label for="top">top</label><input id="top" type="number" min="0" max="50" value="3"></div>
-    <div class="field"><label>&nbsp;</label><button class="btn-primary" id="runSample" type="button" style="width:100%" data-i18n="runSample">样例数据</button></div>
+<section>
+  <h2 data-i="evalTitle">批量验证</h2>
+  <div class="kpis">
+    <div class="kpi"><b id="kAcc">…</b><span data-i="acc">准确率</span><div class="sub" id="kAccSub"></div></div>
+    <div class="kpi"><b id="kRec">…</b><span data-i="rec">NG 检出率</span><div class="sub" id="kRecSub"></div></div>
+    <div class="kpi"><b id="kFar">…</b><span data-i="far">误报率</span><div class="sub" id="kFarSub"></div></div>
+    <div class="kpi"><b id="kMiss">…</b><span data-i="miss">漏检</span><div class="sub" id="kMissSub"></div></div>
   </div>
-  <div class="grid" style="margin:0">
+  <div class="cols">
     <div>
-      <div class="drop" id="drop" role="button" tabindex="0"><span data-i18n="dropText">拖入 CSV 文件，或点击选择</span><br><small>timestamp,station,result,defect</small></div>
-      <input type="file" id="file" accept=".csv,text/csv" hidden>
-    </div>
-    <div>
-      <textarea id="csvText" spellcheck="false" placeholder="timestamp,station,result,defect"></textarea>
-      <div class="btnrow" style="margin-top:8px"><button class="btn-ghost" id="runPaste" type="button" data-i18n="runPaste">分析文本</button><span class="status" id="runStatus"></span></div>
-    </div>
-  </div>
-</section>
-
-<div class="grid">
-  <section class="card">
-    <h2 data-i18n="predictTitle">ONNX 推理（28×28）</h2>
-    <div class="predict-wrap">
-      <canvas id="pad" width="224" height="224"></canvas>
-      <div class="predict-side">
-        <div class="verdict" id="verdict">—</div>
-        <div class="prob"><span>OK</span><div class="bar-track"><div class="bar-fill" id="pOk" style="background:var(--ok);width:0%"></div></div><span id="pOkNum">–</span></div>
-        <div class="prob"><span>NG</span><div class="bar-track"><div class="bar-fill" id="pNg" style="background:var(--ng);width:0%"></div></div><span id="pNgNum">–</span></div>
-        <div class="btnrow" style="margin-top:12px">
-          <button class="btn-primary" id="predict" type="button" data-i18n="predictBtn">推理</button>
-          <button class="btn-ghost" id="fillWhite" type="button" data-i18n="fillWhite">全白</button>
-          <button class="btn-ghost" id="clearPad" type="button" data-i18n="clearPad">清空</button>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section class="card">
-    <h2 data-i18n="reportTitle">报告</h2>
-    <pre id="report">—</pre>
-  </section>
-</div>
-
-<section class="card" style="margin-bottom:12px">
-  <h2 data-i18n="evalTitle">批量验证</h2>
-  <div class="controls">
-    <div class="field"><label for="evalN" data-i18n="evalNLabel">每类样本数</label><input id="evalN" type="number" min="5" max="500" value="100"></div>
-    <div class="field"><label>&nbsp;</label><button class="btn-primary" id="runEval" type="button" style="width:100%" data-i18n="runEval">运行验证</button></div>
-    <div class="field"><label>&nbsp;</label><span class="status" id="evalStatus"></span></div>
-  </div>
-  <div class="eval-kpis">
-    <div class="kpi"><div class="label" data-i18n="evAccuracy">准确率</div><div class="value" id="evAccuracy">–</div><div class="sub2" id="evCorrect">—</div></div>
-    <div class="kpi"><div class="label" data-i18n="evRecall">NG 检出率</div><div class="value" id="evRecall" style="color:var(--ok)">–</div><div class="sub2" id="evMiss">—</div></div>
-    <div class="kpi"><div class="label" data-i18n="evFalseAlarm">误报率</div><div class="value" id="evFalseAlarm" style="color:var(--amber)">–</div><div class="sub2" id="evFaCount">—</div></div>
-    <div class="kpi"><div class="label" data-i18n="evPrecision">NG 精确率</div><div class="value" id="evPrecision">–</div><div class="sub2" id="evTotal">—</div></div>
-  </div>
-  <div class="grid" style="margin:0">
-    <div>
-      <table class="matrix" id="matrix">
-        <tr><th></th><th data-i18n="predOk">判 OK</th><th data-i18n="predNg">判 NG</th></tr>
-        <tr><th data-i18n="actualOk">真 OK</th><td class="good" id="mTn">–</td><td class="bad" id="mFp">–</td></tr>
-        <tr><th data-i18n="actualNg">真 NG</th><td class="bad" id="mFn">–</td><td class="good" id="mTp">–</td></tr>
+      <table class="mx">
+        <tr><th></th><th data-i="predNg">判 NG</th><th data-i="predOk">判 OK</th></tr>
+        <tr><th data-i="actNg">实际 NG</th><td class="hit" id="mTp">–</td><td class="miss" id="mFn">–</td></tr>
+        <tr><th data-i="actOk">实际 OK</th><td class="miss" id="mFp">–</td><td class="hit" id="mTn">–</td></tr>
       </table>
+      <div class="row" style="margin-top:12px">
+        <label><span data-i="perClass">每类样本数</span> <input type="number" id="nInput" value="200" min="5" max="500" style="width:72px"></label>
+        <button class="act" id="runEval" data-i="rerun">重新验证</button>
+      </div>
+      <div class="err-text" id="evalErr"></div>
     </div>
     <div>
-      <div style="font-size:12.5px;color:var(--muted)" data-i18n="errTitle">判错样本（前 8 个）</div>
-      <div class="thumbs" id="thumbs"><span class="empty">—</span></div>
+      <div class="muted" data-i="errSamples" style="margin-bottom:8px">判错样本</div>
+      <div class="errs" id="errs"></div>
     </div>
   </div>
 </section>
 
-<section class="card">
-  <h2 data-i18n="apiTitle">接口</h2>
-  <table>
-    <tr><th data-i18n="thMethod">方法</th><th data-i18n="thPath">路径</th><th data-i18n="thDesc">说明</th></tr>
-    <tr><td><span class="method get">GET</span></td><td><code>/health</code></td><td data-i18n="apiHealth">服务与模型状态</td></tr>
-    <tr><td><span class="method get">GET</span></td><td><code>/api/analyze/sample</code></td><td data-i18n="apiSample">样例日志分析</td></tr>
-    <tr><td><span class="method post">POST</span></td><td><code>/api/analyze</code></td><td data-i18n="apiAnalyze">请求体为 CSV 文本</td></tr>
-    <tr><td><span class="method post">POST</span></td><td><code>/api/analyze/file</code></td><td data-i18n="apiFile">上传 CSV 文件</td></tr>
-    <tr><td><span class="method post">POST</span></td><td><code>/api/predict</code></td><td data-i18n="apiPredict">784 个灰度像素 → OK / NG 概率</td></tr>
-    <tr><td><span class="method get">GET</span></td><td><code>/api/evaluate/sample?n=100</code></td><td data-i18n="apiEvalSample">合成标注样本批量验证</td></tr>
-    <tr><td><span class="method post">POST</span></td><td><code>/api/evaluate</code></td><td data-i18n="apiEvaluate">提交带标注样本集，返回准确率与混淆矩阵</td></tr>
+<section>
+  <h2 data-i="pickTitle">点一张样本图，看判定</h2>
+  <div class="samples" id="samples"></div>
+  <div class="verdict" id="verdict"></div>
+</section>
+
+<section>
+  <h2 data-i="logTitle">日志分析</h2>
+  <div class="row">
+    <button class="act" id="runSample" data-i="sampleBtn">分析样例</button>
+    <label><span data-i="from">从</span> <input type="text" id="fromT" value="2026-10-30 08:00:03" style="width:150px"></label>
+    <label><span data-i="to">到</span> <input type="text" id="toT" value="2026-10-30 08:00:07" style="width:150px"></label>
+    <label>Top <input type="number" id="topN" value="10" min="1" max="50" style="width:60px"></label>
+    <button class="act" id="runRange" data-i="rangeBtn">按时间范围分析</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <input type="file" id="csvFile" accept=".csv">
+    <button class="act" id="runFile" data-i="fileBtn">上传 CSV 分析</button>
+  </div>
+  <div id="logOut"></div>
+</section>
+
+<section>
+  <h2>API</h2>
+  <table class="api">
+    <tr><td><code>GET /health</code></td><td data-i="a1">服务与模型状态</td></tr>
+    <tr><td><code>GET /api/evaluate/sample?n=200</code></td><td data-i="a2">合成标注样本批量验证</td></tr>
+    <tr><td><code>POST /api/evaluate</code></td><td data-i="a3">自有标注样本批量验证</td></tr>
+    <tr><td><code>GET /api/samples/preset</code></td><td data-i="a4">预置样本图（含一张已知漏检）</td></tr>
+    <tr><td><code>POST /api/predict</code></td><td data-i="a5">784 个像素 → OK/NG 概率</td></tr>
+    <tr><td><code>GET /api/analyze/sample</code></td><td data-i="a6">分析内置样例</td></tr>
+    <tr><td><code>POST /api/analyze/file</code></td><td data-i="a7">上传 CSV 分析</td></tr>
   </table>
 </section>
-
-<footer>
-  <span>VisionLogAnalyzer v0.2.0 · MIT</span>
-  <a href="https://github.com/PolarisNi/VisionLogAnalyzer" target="_blank" rel="noopener">github.com/PolarisNi/VisionLogAnalyzer</a>
-</footer>
 </div>
-</div>
-
 <script>
-const I18N={
-zh:{kTotal:"检测总量",kNg:"NG 数量",kRate:"NG 率",kTop:"缺陷第一位",stationTitle:"各机台 NG 率",defectTitle:"缺陷排行",runTitle:"分析",runSample:"样例数据",dropText:"拖入 CSV 文件，或点击选择",runPaste:"分析文本",predictTitle:"ONNX 推理（28×28）",predictBtn:"推理",fillWhite:"全白",clearPad:"清空",reportTitle:"报告",apiTitle:"接口",thMethod:"方法",thPath:"路径",thDesc:"说明",apiHealth:"服务与模型状态",apiSample:"样例日志分析",apiAnalyze:"请求体为 CSV 文本",apiFile:"上传 CSV 文件",apiPredict:"784 个灰度像素 → OK / NG 概率",healthOk:"服务正常",modelOn:"模型已加载",modelOff:"模型未加载",running:"请求中…",done:"完成",failed:"请求失败",times:"次",stations:"个机台",noNg:"无 NG",predictFail:"推理失败",judged:"判定",evalTitle:"批量验证",evalNLabel:"每类样本数",runEval:"运行验证",evAccuracy:"准确率",evRecall:"NG 检出率",evFalseAlarm:"误报率",evPrecision:"NG 精确率",predOk:"判 OK",predNg:"判 NG",actualOk:"真 OK",actualNg:"真 NG",errTitle:"判错样本（前 8 个）",apiEvalSample:"合成标注样本批量验证",apiEvaluate:"提交带标注样本集，返回准确率与混淆矩阵",correctOf:"判对",missed:"漏检",faCount:"误报",samples:"个样本"},
-en:{kTotal:"Total",kNg:"NG",kRate:"NG rate",kTop:"Top defect",stationTitle:"NG rate by station",defectTitle:"Defect ranking",runTitle:"Analyze",runSample:"Sample data",dropText:"Drop a CSV file, or click to choose",runPaste:"Analyze text",predictTitle:"ONNX inference (28×28)",predictBtn:"Infer",fillWhite:"White",clearPad:"Clear",reportTitle:"Report",apiTitle:"API",thMethod:"Method",thPath:"Path",thDesc:"Description",apiHealth:"Service and model status",apiSample:"Sample log analysis",apiAnalyze:"CSV text as request body",apiFile:"Upload a CSV file",apiPredict:"784 grayscale pixels → OK / NG probabilities",healthOk:"Up",modelOn:"model loaded",modelOff:"model not loaded",running:"Requesting…",done:"Done",failed:"Request failed",times:"×",stations:"stations",noNg:"No NG",predictFail:"Inference failed",judged:"Verdict",evalTitle:"Batch evaluation",evalNLabel:"Samples per class",runEval:"Run evaluation",evAccuracy:"Accuracy",evRecall:"NG recall",evFalseAlarm:"False-alarm rate",evPrecision:"NG precision",predOk:"Pred OK",predNg:"Pred NG",actualOk:"Actual OK",actualNg:"Actual NG",errTitle:"Misclassified (first 8)",apiEvalSample:"Batch-evaluate on synthetic labeled samples",apiEvaluate:"Submit a labeled sample set, get accuracy and confusion matrix",correctOf:"correct",missed:"missed",faCount:"false alarms",samples:"samples"}
+(function(){
+var I={
+ zh:{evalTitle:"批量验证",acc:"准确率",rec:"NG 检出率",far:"误报率",miss:"漏检",predNg:"判 NG",predOk:"判 OK",actNg:"实际 NG",actOk:"实际 OK",perClass:"每类样本数",rerun:"重新验证",errSamples:"判错样本",pickTitle:"点一张样本图，看判定",logTitle:"日志分析",sampleBtn:"分析样例",from:"从",to:"到",rangeBtn:"按时间范围分析",fileBtn:"上传 CSV 分析",a1:"服务与模型状态",a2:"合成标注样本批量验证",a3:"自有标注样本批量验证",a4:"预置样本图（含一张已知漏检）",a5:"784 个像素 → OK/NG 概率",a6:"分析内置样例",a7:"上传 CSV 分析",correct:"判对",ofTotal:"共",samples:"张",actual:"实际",judged:"判定",missed:"漏检",falseAlarm:"误报",knownMiss:"已知漏检",total:"总量",ngRate:"NG 率",station:"机台 NG 率",topDefect:"Top 缺陷",loadFail:"加载失败",modelOff:"模型未加载"},
+ en:{evalTitle:"Batch evaluation",acc:"Accuracy",rec:"NG recall",far:"False-alarm rate",miss:"Missed NG",predNg:"Pred NG",predOk:"Pred OK",actNg:"Actual NG",actOk:"Actual OK",perClass:"Samples per class",rerun:"Re-run",errSamples:"Misclassified",pickTitle:"Pick a sample image",logTitle:"Log analysis",sampleBtn:"Analyze sample",from:"From",to:"To",rangeBtn:"Analyze by time range",fileBtn:"Upload CSV",a1:"Service and model status",a2:"Batch evaluation on synthetic samples",a3:"Batch evaluation on your samples",a4:"Preset samples (incl. one known miss)",a5:"784 pixels → OK/NG probabilities",a6:"Analyze built-in sample",a7:"Analyze uploaded CSV",correct:"correct",ofTotal:"of",samples:"samples",actual:"actual",judged:"predicted",missed:"missed",falseAlarm:"false alarm",knownMiss:"known miss",total:"Total",ngRate:"NG rate",station:"Station NG rates",topDefect:"Top defects",loadFail:"Load failed",modelOff:"Model not loaded"}
 };
-let lang="zh";
-try{lang=localStorage.getItem("vla-lang")||"zh"}catch(e){}
-function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.zh[k]||k}
+var lang="zh";
+function t(k){return I[lang][k]||k}
 function applyLang(){
-  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
-  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
-  document.getElementById("langBtn").textContent=lang==="zh"?"EN":"中文";
-  try{localStorage.setItem("vla-lang",lang)}catch(e){}
-  if(lastResult)render(lastResult); checkHealth();
+ document.querySelectorAll("[data-i]").forEach(function(el){el.textContent=t(el.getAttribute("data-i"))});
+ document.getElementById("zhBtn").classList.toggle("on",lang==="zh");
+ document.getElementById("enBtn").classList.toggle("on",lang==="en");
 }
-document.getElementById("langBtn").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";applyLang()});
-
-const $=id=>document.getElementById(id);
-let lastResult=null;
-
-async function checkHealth(){
-  try{
-    const r=await fetch("/health");const j=await r.json();
-    $("healthDot").className="dot "+(j.modelLoaded?"ok":"bad");
-    $("healthText").textContent=t("healthOk")+" · "+(j.modelLoaded?t("modelOn"):t("modelOff"));
-  }catch(e){$("healthDot").className="dot bad";$("healthText").textContent=t("failed")}
+document.getElementById("zhBtn").onclick=function(){lang="zh";applyLang();renderVerdict()};
+document.getElementById("enBtn").onclick=function(){lang="en";applyLang();renderVerdict()};
+function pct(x){return (x*100).toFixed(1)+"%"}
+function drawPx(cv,px){
+ var ctx=cv.getContext("2d");cv.width=28;cv.height=28;
+ var img=ctx.createImageData(28,28);
+ for(var i=0;i<784;i++){var v=Math.max(0,Math.min(255,px[i]));img.data[i*4]=v;img.data[i*4+1]=v;img.data[i*4+2]=v;img.data[i*4+3]=255}
+ ctx.putImageData(img,0,0);
 }
-
-function rangeQuery(){
-  const p=new URLSearchParams();
-  const f=$("from").value,to=$("to").value,top=$("top").value;
-  if(f)p.set("from",f.replace("T"," "));
-  if(to)p.set("to",to.replace("T"," "));
-  if(top!=="")p.set("top",top);
-  const s=p.toString();return s?"?"+s:"";
+function runEval(){
+ var n=document.getElementById("nInput").value||200;
+ var btn=document.getElementById("runEval");btn.disabled=true;
+ document.getElementById("evalErr").textContent="";
+ fetch("/api/evaluate/sample?n="+n).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  var r=d.result;
+  document.getElementById("kAcc").textContent=pct(r.accuracy);
+  document.getElementById("kAccSub").textContent=r.correct+" / "+r.total+" "+t("samples");
+  document.getElementById("kRec").textContent=pct(r.ngRecall);
+  document.getElementById("kRecSub").textContent=r.trueNg+" / "+(r.trueNg+r.missedNg);
+  document.getElementById("kFar").textContent=pct(r.falseAlarmRate);
+  document.getElementById("kFarSub").textContent=r.falseAlarm+" / "+(r.falseAlarm+r.trueOk);
+  document.getElementById("kMiss").textContent=r.missedNg;
+  document.getElementById("kMissSub").textContent=t("ofTotal")+" "+r.total+" "+t("samples");
+  document.getElementById("mTp").textContent=r.trueNg;
+  document.getElementById("mFn").textContent=r.missedNg;
+  document.getElementById("mFp").textContent=r.falseAlarm;
+  document.getElementById("mTn").textContent=r.trueOk;
+  var box=document.getElementById("errs");box.innerHTML="";
+  (d.errors||[]).forEach(function(e){
+   var w=document.createElement("div");w.className="err";
+   var cv=document.createElement("canvas");drawPx(cv,e.pixels);w.appendChild(cv);
+   var cap=document.createElement("div");cap.textContent=t("actual")+" "+e.actual+" → "+e.predicted;w.appendChild(cap);
+   box.appendChild(w);
+  });
+  btn.disabled=false;
+ }).catch(function(e){document.getElementById("evalErr").textContent=t("loadFail")+" ("+e.message+")";btn.disabled=false});
 }
-
-function render(j){
-  const r=j.result;lastResult=j;
-  $("kTotal").textContent=r.total;
-  $("kTotalSub").textContent=(r.byStation?r.byStation.length:0)+" "+t("stations");
-  $("kNg").textContent=r.ngCount;
-  $("kNgSub").textContent=r.total?((r.ngCount/r.total*100).toFixed(1)+"%"):"—";
-  $("kRate").textContent=(r.ngRate*100).toFixed(1)+"%";
-  $("kRateMeter").style.width=(r.ngRate*100)+"%";
-  const top=r.topDefects&&r.topDefects[0];
-  $("kTop").textContent=top?top.defect:"—";
-  $("kTopSub").textContent=top?(top.count+" "+t("times")):t("noNg");
-  const maxRate=Math.max(0.0001,...(r.byStation||[]).map(s=>s.ngRate));
-  $("stations").innerHTML=(r.byStation&&r.byStation.length)?r.byStation.map(s=>
-    `<div class="bar-row"><span class="bar-name" title="${esc(s.station)}">${esc(s.station)}</span><div class="bar-track"><div class="bar-fill station" style="width:${(s.ngRate/maxRate*100).toFixed(1)}%"></div></div><span class="bar-num"><b>${(s.ngRate*100).toFixed(1)}%</b> ${s.ngCount}/${s.total}</span></div>`).join("")
-    :`<div class="empty">—</div>`;
-  const maxCount=Math.max(1,...(r.topDefects||[]).map(d=>d.count));
-  $("defects").innerHTML=(r.topDefects&&r.topDefects.length)?r.topDefects.map(d=>
-    `<div class="bar-row"><span class="bar-name" title="${esc(d.defect)}">${esc(d.defect)}</span><div class="bar-track"><div class="bar-fill defect" style="width:${(d.count/maxCount*100).toFixed(1)}%"></div></div><span class="bar-num"><b>${d.count}</b> ${t("times")}</span></div>`).join("")
-    :`<div class="empty">${t("noNg")}</div>`;
-  $("report").textContent=j.report||JSON.stringify(j,null,2);
+document.getElementById("runEval").onclick=runEval;
+var lastVerdict=null;
+function renderVerdict(){
+ var v=document.getElementById("verdict");if(!lastVerdict){v.innerHTML="";return}
+ var d=lastVerdict;
+ var badge=d.predicted===d.label?'<span class="badge '+(d.predicted==="NG"?"b-ng":"b-ok")+'">'+t("correct")+'</span>'
+   :'<span class="badge b-miss">'+(d.label==="NG"?t("missed"):t("falseAlarm"))+'</span>';
+ v.innerHTML=t("actual")+" <b>"+d.label+"</b> · "+t("judged")+" <b>"+d.predicted+"</b> · NG "+pct(d.ng)+" / OK "+pct(d.ok)+" "+badge;
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-async function run(fetchFn){
-  const st=$("runStatus");st.className="status";st.textContent=t("running");
-  $("runSample").disabled=true;
-  try{
-    const r=await fetchFn();const j=await r.json();
-    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
-    render(j);st.textContent=t("done");
-  }catch(e){st.className="status err";st.textContent=t("failed")+"："+e.message}
-  $("runSample").disabled=false;
+function loadSamples(){
+ fetch("/api/samples/preset").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  var box=document.getElementById("samples");box.innerHTML="";
+  d.samples.forEach(function(s){
+   var w=document.createElement("div");w.className="samp";
+   var cv=document.createElement("canvas");drawPx(cv,s.pixels);w.appendChild(cv);
+   var cap=document.createElement("div");cap.textContent=s.label+(s.knownMiss?" · "+t("knownMiss"):"");w.appendChild(cap);
+   w.onclick=function(){
+    document.querySelectorAll(".samp").forEach(function(x){x.classList.remove("sel")});w.classList.add("sel");
+    fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pixels:s.pixels})})
+     .then(function(r){return r.json()}).then(function(p){
+      lastVerdict={label:s.label,predicted:p.label,ng:p.probabilities.ng,ok:p.probabilities.ok};renderVerdict();
+     });
+   };
+   box.appendChild(w);
+  });
+ }).catch(function(e){document.getElementById("verdict").textContent=t("loadFail")+" ("+e.message+")"});
 }
-$("runSample").addEventListener("click",()=>run(()=>fetch("/api/analyze/sample"+rangeQuery())));
-$("runPaste").addEventListener("click",()=>run(()=>fetch("/api/analyze"+rangeQuery(),{method:"POST",headers:{"Content-Type":"text/plain"},body:$("csvText").value})));
-const drop=$("drop"),fileInput=$("file");
-drop.addEventListener("click",()=>fileInput.click());
-drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click()}});
-["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
-["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
-drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)upload(f)});
-fileInput.addEventListener("change",()=>{if(fileInput.files[0])upload(fileInput.files[0])});
-function upload(f){const fd=new FormData();fd.append("file",f);run(()=>fetch("/api/analyze/file"+rangeQuery(),{method:"POST",body:fd}))}
-
-const pad=$("pad"),ctx=pad.getContext("2d");
-ctx.fillStyle="#000";ctx.fillRect(0,0,224,224);
-let drawing=false;
-function pos(e){const r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)*224/r.width,y:(e.clientY-r.top)*224/r.height}}
-pad.addEventListener("pointerdown",e=>{drawing=true;pad.setPointerCapture(e.pointerId);paint(e)});
-pad.addEventListener("pointermove",e=>{if(drawing)paint(e)});
-pad.addEventListener("pointerup",()=>drawing=false);
-function paint(e){const p=pos(e);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.fill()}
-$("clearPad").addEventListener("click",()=>{ctx.fillStyle="#000";ctx.fillRect(0,0,224,224)});
-$("fillWhite").addEventListener("click",()=>{ctx.fillStyle="#fff";ctx.fillRect(0,0,224,224)});
-$("predict").addEventListener("click",async()=>{
-  const small=document.createElement("canvas");small.width=28;small.height=28;
-  const sctx=small.getContext("2d");sctx.drawImage(pad,0,0,28,28);
-  const data=sctx.getImageData(0,0,28,28).data;const pixels=[];
-  for(let i=0;i<784;i++)pixels.push(data[i*4]);
-  const v=$("verdict");v.textContent=t("running");
-  try{
-    const r=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pixels})});
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
-    const ok=j.probabilities.ok,ng=j.probabilities.ng;
-    $("pOk").style.width=(ok*100)+"%";$("pNg").style.width=(ng*100)+"%";
-    $("pOkNum").textContent=(ok*100).toFixed(1)+"%";$("pNgNum").textContent=(ng*100).toFixed(1)+"%";
-    v.innerHTML=t("judged")+"：<span class=\""+(j.label==="NG"?"ng":"ok")+"\">"+j.label+"</span> · OK "+(ok*100).toFixed(1)+"% / NG "+(ng*100).toFixed(1)+"%";
-  }catch(e){v.textContent=t("predictFail")+"："+e.message}
-});
-
-$("runEval").addEventListener("click",async()=>{
-  const st=$("evalStatus");st.className="status";st.textContent=t("running");
-  $("runEval").disabled=true;
-  try{
-    const n=Math.min(500,Math.max(5,parseInt($("evalN").value)||100));
-    const r=await fetch("/api/evaluate/sample?n="+n);const j=await r.json();
-    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
-    const e=j.result;
-    $("evAccuracy").textContent=(e.accuracy*100).toFixed(1)+"%";
-    $("evCorrect").textContent=e.correct+"/"+e.total+" "+t("correctOf");
-    $("evRecall").textContent=(e.ngRecall*100).toFixed(1)+"%";
-    $("evMiss").textContent=t("missed")+" "+e.missedNg;
-    $("evFalseAlarm").textContent=(e.falseAlarmRate*100).toFixed(1)+"%";
-    $("evFaCount").textContent=t("faCount")+" "+e.falseAlarm;
-    $("evPrecision").textContent=(e.ngPrecision*100).toFixed(1)+"%";
-    $("evTotal").textContent=e.total+" "+t("samples");
-    $("mTn").textContent=e.trueOk;$("mFp").textContent=e.falseAlarm;
-    $("mFn").textContent=e.missedNg;$("mTp").textContent=e.trueNg;
-    const th=$("thumbs");th.innerHTML="";
-    (j.errors||[]).forEach(err=>{
-      const d=document.createElement("div");d.className="thumb";
-      const c=document.createElement("canvas");c.width=28;c.height=28;
-      const cx=c.getContext("2d");const img=cx.createImageData(28,28);
-      err.pixels.forEach((p,i)=>{const v=p>1.5?p:p*255;img.data[i*4]=v;img.data[i*4+1]=v;img.data[i*4+2]=v;img.data[i*4+3]=255});
-      cx.putImageData(img,0,0);
-      d.appendChild(c);
-      const cap=document.createElement("div");cap.textContent=err.actual+"→"+err.predicted;d.appendChild(cap);
-      th.appendChild(d);
-    });
-    if(!(j.errors||[]).length)th.innerHTML='<span class="empty">—</span>';
-    st.textContent=t("done");
-  }catch(err){st.className="status err";st.textContent=t("failed")+"："+err.message}
-  $("runEval").disabled=false;
-});
-
-applyLang();
-run(()=>fetch("/api/analyze/sample"));
+function renderLog(d){
+ var out=document.getElementById("logOut");
+ var html='<div class="kpis" style="margin-top:12px">'
+  +'<div class="kpi"><b>'+d.total+'</b><span>'+t("total")+'</span></div>'
+  +'<div class="kpi"><b>'+d.ngCount+'</b><span>NG</span></div>'
+  +'<div class="kpi"><b>'+pct(d.ngRate)+'</b><span>'+t("ngRate")+'</span></div></div>';
+ html+='<div class="bars"><div class="muted">'+t("station")+'</div>';
+ (d.stations||[]).forEach(function(s){html+='<div class="bar"><span>'+s.station+'</span><div class="track"><div class="fill ng" style="width:'+(s.ngRate*100)+'%"></div></div><span>'+pct(s.ngRate)+'</span></div>'});
+ html+='<div class="muted" style="margin-top:6px">'+t("topDefect")+'</div>';
+ (d.topDefects||[]).forEach(function(s){html+='<div class="bar"><span>'+s.defect+'</span><div class="track"><div class="fill" style="width:'+(d.ngCount? s.count/d.ngCount*100:0)+'%"></div></div><span>'+s.count+'</span></div>'});
+ html+='</div>';out.innerHTML=html;
+}
+function logFetch(url,opt){
+ fetch(url,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(renderLog)
+ .catch(function(e){document.getElementById("logOut").innerHTML='<div class="err-text">'+t("loadFail")+" ("+e.message+")</div>"});
+}
+document.getElementById("runSample").onclick=function(){logFetch("/api/analyze/sample?top="+document.getElementById("topN").value)};
+document.getElementById("runRange").onclick=function(){
+ var f=encodeURIComponent(document.getElementById("fromT").value),to=encodeURIComponent(document.getElementById("toT").value);
+ logFetch("/api/analyze/sample?from="+f+"&to="+to+"&top="+document.getElementById("topN").value);
+};
+document.getElementById("runFile").onclick=function(){
+ var f=document.getElementById("csvFile").files[0];if(!f)return;
+ var fd=new FormData();fd.append("file",f);
+ logFetch("/api/analyze/file?top="+document.getElementById("topN").value,{method:"POST",body:fd});
+};
+applyLang();runEval();loadSamples();
+})();
 </script>
-</body>
-</html>
 
+</body></html>
 """, "text/html; charset=utf-8"));
 
 app.MapGet("/health", (DefectModelService model) => Results.Ok(new
@@ -478,6 +342,50 @@ app.MapGet("/api/evaluate/sample", (HttpRequest request, DefectModelService mode
     var n = int.TryParse(request.Query["n"], out var parsed) ? Math.Clamp(parsed, 5, 500) : 100;
     var samples = SyntheticSamples.Generate(n, seed: 20261210);
     return Results.Ok(EvaluateSamples(samples, model));
+});
+
+/// <summary>
+/// 预置样本图：4 张 OK、3 张判对的 NG、1 张已知漏检的 NG，供演示页点选看判定。
+/// 漏检样本是当场从样本池里找出来的真实漏检，不是摆拍。
+/// </summary>
+app.MapGet("/api/samples/preset", (DefectModelService model) =>
+{
+    if (!model.IsLoaded)
+        return Results.Json(new { error = "ONNX 模型未加载。", detail = model.LoadError }, statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    var pool = SyntheticSamples.Generate(120, seed: 777);
+    var picked = new List<object>();
+    var okCount = 0;
+    var ngCount = 0;
+    object? missed = null;
+
+    foreach (var s in pool)
+    {
+        var (label, _, _) = model.PredictLabel(s.Pixels);
+        var correct = label.Equals(s.Label, StringComparison.OrdinalIgnoreCase);
+        if (correct && s.Label == "OK" && okCount < 4)
+        {
+            picked.Add(new { label = "OK", pixels = s.Pixels, knownMiss = false });
+            okCount++;
+        }
+        else if (correct && s.Label == "NG" && ngCount < 3)
+        {
+            picked.Add(new { label = "NG", pixels = s.Pixels, knownMiss = false });
+            ngCount++;
+        }
+        else if (!correct && s.Label == "NG" && missed is null)
+        {
+            missed = new { label = "NG", pixels = s.Pixels, knownMiss = true };
+        }
+
+        if (okCount == 4 && ngCount == 3 && missed is not null)
+            break;
+    }
+
+    if (missed is not null)
+        picked.Add(missed);
+
+    return Results.Ok(new { samples = picked });
 });
 
 app.MapPost("/api/evaluate", (EvaluateRequest request, DefectModelService model) =>
