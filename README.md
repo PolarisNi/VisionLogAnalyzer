@@ -4,6 +4,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+**Live demo:** http://43.142.96.215:8080/ (opens with the model evaluation result; no setup needed)
+
 **Inspection logs in; NG rate, missed defects, and false alarms out, with the model scored on the spot** (C# / .NET 10). A console app and an HTTP API share one tested Core library: log analysis with time-range NG Top-N queries, ONNX inference, and batch model evaluation with a confusion matrix.
 
 I'm a machine-vision software engineer with 5 years of C#/.NET experience in new-energy battery manufacturing automation (50+ production lines shipped). This is my 0-to-1 engineering practice project: layered architecture (Core / App / Api / Tests), dependency injection, strongly-typed Options binding, and 18 xUnit tests. These are the parts a team framework usually provides; here they are rebuilt by hand.
