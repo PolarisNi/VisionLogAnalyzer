@@ -8,8 +8,6 @@
 
 **Inspection logs in; NG rate, missed defects, and false alarms out, with the model scored on the spot** (C# / .NET 10).
 
-I'm a machine-vision software engineer with 5 years of C#/.NET experience in new-energy battery manufacturing automation (50+ production lines shipped). This is my 0-to-1 engineering practice project: layered architecture (Core / App / Api / Tests), dependency injection, strongly-typed Options binding, and 18 xUnit tests. These are the parts a team framework usually provides; here they are rebuilt by hand.
-
 ## What it does
 
 - **Log analysis**: reads inspection-log CSV files and reports total count, NG (defect) rate, per-station NG rates, and top defect reasons
